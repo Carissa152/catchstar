@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catch the Stars ✨</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Arial", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ffd6e7, #d6f0ff, #fff4c2);
+      overflow: hidden;
+    }
+
+    .app {
+      width: 900px;
+      max-width: 95vw;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      border-radius: 28px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+      padding: 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #ff5e9c;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      flex: 1;
+      min-width: 120px;
+      background: white;
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.06);
+    }
+
+    .label {
+      font-size: 0.85rem;
+      color: #888;
+    }
+
+    .value {
+      font-size: 1.4rem;
+      font-weight: bold;
+      margin-top: 4px;
+      color: #444;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+      font-weight: bold;
+    }
+
+    .start-btn {
+      background: #ff85b3;
+      color: white;
+      box-shadow: 0 8px 18px rgba(255, 133, 179, 0.35);
+    }
+
+    .start-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .reset-btn {
+      background: #9fdcff;
+      color: #234;
+      box-shadow: 0 8px 18px rgba(159, 220, 255, 0.35);
+    }
+
+    .game-area {
+      position: relative;
+      height: 480px;
+      border-radius: 24px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,0.8), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(255,255,255,0.6), transparent 25%),
+        linear-gradient(180deg, #fff7fb, #eef9ff);
+      border: 3px dashed #ffd2e5;
+    }
+
+    .floating-deco {
+      position: absolute;
+      font-size: 1.5rem;
+      opacity: 0.25;
+      animation: floaty 6s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .star {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      border: none;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff7a8, #ffd65c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 209, 86, 0.45);
+      animation: popIn 0.22s ease;
+      user-select: none;
+    }
+
+    .star:hover {
+      transform: scale(1.08);
+    }
+
+    @keyframes popIn {
+      from {
+        transform: scale(0.5);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .message {
+      margin-top: 14px;
+      font-size: 1rem;
+      color: #555;
+      min-height: 24px;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(4px);
+      flex-direction: column;
+      text-align: center;
+      padding: 20px;
+      z-index: 5;
+    }
+
+    .overlay h2 {
+      font-size: 2rem;
+      color: #ff5e9c;
+      margin-bottom: 10px;
+    }
+
+    .overlay p {
+      color: #666;
+      margin-bottom: 14px;
+      max-width: 450px;
+      line-height: 1.5;
+    }
+
+    .tiny {
+      font-size: 0.85rem;
+      color: #888;
+      margin-top: 8px;
+    }
+
+    .score-pop {
+      position: absolute;
+      font-weight: bold;
+      color: #ff5e9c;
+      pointer-events: none;
+      animation: riseFade 0.8s ease forwards;
+      z-index: 20;
+    }
+
+    @keyframes riseFade {
+      0% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-25px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Catch the Stars ✨</h1>
+    <div class="subtitle">Click the cute little stars before time runs out!</div>
+
+    <div class="topbar">
+      <div class="card">
+        <div class="label">Score</div>
+        <div class="value" id="score">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Time</div>
+        <div class="value" id="time">20</div>
+      </div>
+      <div class="card">
+        <div class="label">Combo</div>
+        <div class="value" id="combo">x1</div>
+      </div>
+      <div class="card">
+        <div class="label">Best</div>
+        <div class="value" id="best">0</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="start-btn" id="startBtn">Start Game 💖</button>
+      <button class="reset-btn" id="resetBtn">Reset</button>
+    </div>
+
+    <div class="game-area" id="gameArea">
+      <div class="floating-deco" style="top: 30px; left: 40px;">☁️</div>
+      <div class="floating-deco" style="top: 90px; right: 60px; animation-delay: 1s;">💗</div>
+      <div class="floating-deco" style="bottom: 40px; left: 100px; animation-delay: 2s;">🌈</div>
+      <div class="floating-deco" style="bottom: 70px; right: 90px; animation-delay: 3s;">🫧</div>
+
+      <div class="overlay" id="overlay">
+        <h2>Ready? 🌟</h2>
+        <p>
+          Klik bintang yang muncul secepat mungkin. Makin cepat, combo naik dan skor makin besar!
+        </p>
+        <div class="tiny">Tekan “Start Game” buat mulai.</div>
+      </div>
+    </div>
+
+    <div class="message" id="message">Good luck, star catcher 💫</div>
+  </div>
+
+  <script>
+    const gameArea = document.getElementById("gameArea");
+    const scoreEl = document.getElementById("score");
+    const timeEl = document.getElementById("time");
+    const comboEl = document.getElementById("combo");
+    const bestEl = document.getElementById("best");
+    const messageEl = document.getElementById("message");
+    const overlay = document.getElementById("overlay");
+    const startBtn = document.getElementById("startBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let score = 0;
+    let timeLeft = 20;
+    let combo = 1;
+    let gameRunning = false;
+    let countdownInterval = null;
+    let spawnInterval = null;
+    let currentStar = null;
+    let bestScore = localStorage.getItem("cuteStarBest") || 0;
+
+    bestEl.textContent = bestScore;
+
+    function updateUI() {
+      scoreEl.textContent = score;
+      timeEl.textContent = timeLeft;
+      comboEl.textContent = "x" + combo;
+      bestEl.textContent = bestScore;
+    }
+
+    function random(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function removeCurrentStar() {
+      if (currentStar) {
+        currentStar.remove();
+        currentStar = null;
+      }
+    }
+
+    function showScorePop(x, y, text) {
+      const pop = document.createElement("div");
+      pop.className = "score-pop";
+      pop.textContent = text;
+      pop.style.left = x + "px";
+      pop.style.top = y + "px";
+      gameArea.appendChild(pop);
+
+      setTimeout(() => pop.remove(), 800);
+    }
+
+    function spawnStar() {
+      if (!gameRunning) return;
+
+      removeCurrentStar();
+
+      const star = document.createElement("button");
+      star.className = "star";
+      star.innerHTML = ["⭐", "✨", "💛", "🌟"][random(0, 3)];
+
+      const areaRect = gameArea.getBoundingClientRect();
+      const size = 64;
+      const maxX = areaRect.width - size - 10;
+      const maxY = areaRect.height - size - 10;
+
+      const x = random(10, maxX);
+      const y = random(10, maxY);
+
+      star.style.left = x + "px";
+      star.style.top = y + "px";
+
+      star.addEventListener("click", () => {
+        const gained = 10 * combo;
+        score += gained;
+        combo++;
+        messageEl.textContent = ["Cute catch! 💖", "Nice one! ✨", "So fast! 🌈", "Slayyy 🌟"][random(0, 3)];
+        updateUI();
+        showScorePop(x + 20, y + 10, "+" + gained);
+        star.remove();
+        currentStar = null;
+      });
+
+      gameArea.appendChild(star);
+      currentStar = star;
+
+      setTimeout(() => {
+        if (currentStar === star && gameRunning) {
+          combo = 1;
+          updateUI();
+          messageEl.textContent = "Oops, missed it 🥺";
+          star.remove();
+          currentStar = null;
+        }
+      }, 900);
+    }
+
+    function endGame() {
+      gameRunning = false;
+      clearInterval(countdownInterval);
+      clearInterval(spawnInterval);
+      removeCurrentStar();
+
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem("cuteStarBest", bestScore);
+      }
+
+      updateUI();
+      overlay.style.display = "flex";
+      overlay.innerHTML = `
+        <h2>Time’s Up! 🎀</h2>
+        <p>Your final score is <b>${score}</b>.<br>Best score: <b>${bestScore}</b></p>
+        <div class="tiny">Press “Start Game” to play again.</div>
+      `;
+      messageEl.textContent = score >= 150 ? "OMG star collector pro 😌✨" : "That was adorable. Play again? 💕";
+    }
+
+    function startGame() {
+      score = 0;
+      timeLeft = 20;
+      combo = 1;
+      gameRunning = true;
+      updateUI();
+      messageEl.textContent = "Go go go! Catch them all 💫";
+      overlay.style.display = "none";
+
+      clearInterval(countdownInterval);
+      clearInterval(spawnInterval);
+      removeCurrentStar();
+
+      spawnStar();
+      spawnInterval = setInterval(spawnStar, 850);
+
+      countdownInterval = setInterval(() => {
+        timeLeft--;
+        updateUI();
+
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function resetGame() {
+      gameRunning = false;
+      clearInterval(countdownInterval);
+      clearInterval(spawnInterval);
+      removeCurrentStar();
+
+      score = 0;
+      timeLeft = 20;
+      combo = 1;
+      updateUI();
+
+      overlay.style.display = "flex";
+      overlay.innerHTML = `
+        <h2>Ready? 🌟</h2>
+        <p>Klik bintang yang muncul secepat mungkin. Makin cepat, combo naik dan skor makin besar!</p>
+        <div class="tiny">Tekan “Start Game” buat mulai.</div>
+      `;
+      messageEl.textContent = "Game reset! 💗";
+    }
+
+    startBtn.addEventListener("click", startGame);
+    resetBtn.addEventListener("click", resetGame);
+
+    updateUI();
+  </script>
+</body>
+</html>
